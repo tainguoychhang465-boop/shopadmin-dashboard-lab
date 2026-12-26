@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopAdmin - Products</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/products.css">
+</head>
+<body data-page="products">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/">
+      <i class="fa-solid fa-cart-shopping brand-icon"></i>
+      <div>
+        <div class="brand-name">ShopAdmin</div>
+        <div class="brand-sub">E-Commerce Admin</div>
+      </div>
+    </a>
+    <nav id="menu" class="menu"><!-- filled from /api/menu --></nav>
+    <div class="admin-card">
+      <div class="admin-role"><i class="fa-solid fa-crown"></i> <span id="admin-role">…</span></div>
+      <div class="admin-email" id="admin-email">…</div>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="toggle-sidebar" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="top-search" type="text" placeholder="Search products by name or SKU..." autocomplete="off">
+      </div>
+      <div class="topbar-right">
+        <div class="notif">
+          <button class="icon-btn" id="notif-btn" aria-label="Notifications">
+            <i class="fa-regular fa-bell"></i><span class="notif-badge" id="notif-count">0</span>
+          </button>
+          <div class="dropdown" id="notif-menu"></div>
+        </div>
+        <div class="profile">
+          <div class="avatar" id="avatar">A</div>
+          <span id="admin-name">Admin</span>
+          <i class="fa-solid fa-chevron-down small"></i>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Products</h1>
+          <p class="muted">Manage inventory, pricing and availability across your store</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn-outline" id="btn-export"><i class="fa-solid fa-download"></i> Export</button>
+          <button class="btn-outline" id="btn-categories"><i class="fa-solid fa-folder-tree"></i> Categories</button>
+          <button class="btn-primary" id="btn-add"><i class="fa-solid fa-plus"></i> Add product</button>
+        </div>
+      </div>
+
+      <!-- summary cards: /api/products/summary -->
+      <section class="p-cards" id="p-cards"></section>
+
+      <section class="panel p-panel">
+        <!-- toolbar -->
+        <div class="p-toolbar">
+          <div class="p-toolbar-left">
+            <div class="input-icon">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="q" type="text" placeholder="Search by product name or SKU">
+            </div>
+            <div class="select-icon">
+              <i class="fa-solid fa-filter"></i>
+              <select id="f-category"><option value="">All categories</option></select>
+            </div>
+            <div class="select-icon">
+              <i class="fa-solid fa-arrow-down-wide-short"></i>
+              <select id="f-sort">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="name">Name A–Z</option>
+                <option value="price_desc">Price high → low</option>
+                <option value="price_asc">Price low → high</option>
+                <option value="stock_asc">Stock low → high</option>
+                <option value="stock_desc">Stock high → low</option>
+              </select>
+            </div>
+          </div>
+          <div class="tabs" id="tabs"></div>
+        </div>
+
+        <!-- table: /api/products -->
+        <div class="table-wrap">
+          <table class="p-table">
+            <thead>
+              <tr>
+                <th class="col-check"><input type="checkbox" id="check-all" aria-label="Select all"></th>
+                <th>Product Name</th>
+                <th>SKU &amp; Create Date</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="p-body"></tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <div class="muted" id="pager-info"></div>
+          <div class="pager-right">
+            <select id="per-page">
+              <option value="10">10 / page</option>
+              <option value="25">25 / page</option>
+              <option value="50">50 / page</option>
+            </select>
+            <div class="pages" id="pages"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== Bulk action bar (shows when rows are selected) ===== -->
+  <div class="bulk-bar" id="bulk-bar">
+    <span id="bulk-count">0 Selected</span>
+    <button id="bulk-export"><i class="fa-solid fa-download"></i> Export</button>
+    <div class="bulk-status">
+      <button id="bulk-status-btn"><i class="fa-solid fa-pen-to-square"></i> Set status <i class="fa-solid fa-chevron-up small"></i></button>
+      <div class="bulk-menu" id="bulk-menu">
+        <a data-status="Published">Published</a>
+        <a data-status="Draft">Draft</a>
+        <a data-status="Inactive">Inactive</a>
+        <a data-status="Archived">Archived</a>
+      </div>
+    </div>
+    <button id="bulk-delete"><i class="fa-regular fa-trash-can"></i> Delete</button>
+    <button class="bulk-close" id="bulk-clear" aria-label="Clear selection"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <!-- ===== Add / Edit product ===== -->
+  <div class="modal" id="product-modal">
+    <form class="modal-box modal-lg" id="product-form" novalidate>
+      <div class="modal-head">
+        <h3 id="product-modal-title">Add product</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="form-grid">
+        <!-- image upload -->
+        <div class="image-col">
+          <label class="label">Product image</label>
+          <div class="dropzone" id="dropzone" tabindex="0">
+            <img id="img-preview" alt="Preview" hidden>
+            <div class="dz-empty" id="dz-empty">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <b>Click or drag an image here</b>
+              <small>PNG, JPG, GIF, WEBP · max 5 MB</small>
+            </div>
+          </div>
+          <input type="file" id="image-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+          <div class="img-actions">
+            <button type="button" class="btn-link" id="img-change"><i class="fa-solid fa-upload"></i> Upload</button>
+            <button type="button" class="btn-link danger" id="img-remove"><i class="fa-regular fa-trash-can"></i> Remove</button>
+          </div>
+          <label class="label" for="image-url">…or image URL</label>
+          <input type="url" id="image-url" placeholder="https://...">
+        </div>
+
+        <div class="fields-col">
+          <div class="field">
+            <label class="label" for="f-name">Product name *</label>
+            <input id="f-name" maxlength="120" required placeholder="e.g. Wireless Mouse">
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label class="label" for="f-sku">SKU</label>
+              <input id="f-sku" maxlength="30" placeholder="Auto if empty">
+            </div>
+            <div class="field">
+              <label class="label" for="f-category-id">Category</label>
+              <select id="f-category-id"></select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label class="label" for="f-cost">Cost price ($)</label>
+              <input id="f-cost" type="number" min="0" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field">
+              <label class="label" for="f-price">Sell price ($) *</label>
+              <input id="f-price" type="number" min="0.01" step="0.01" required placeholder="0.00">
+            </div>
+          </div>
+          <div class="margin muted" id="margin"></div>
+          <div class="row-2">
+            <div class="field" id="stock-field">
+              <label class="label" for="f-stock">Initial stock</label>
+              <input id="f-stock" type="number" min="0" step="1" value="0">
+            </div>
+            <div class="field" id="stock-readonly" hidden>
+              <label class="label">Current stock</label>
+              <div class="stock-inline">
+                <b id="current-stock">0</b>
+                <button type="button" class="btn-link" id="edit-adjust-stock"><i class="fa-solid fa-boxes-stacked"></i> Adjust stock</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="f-status">Status</label>
+              <select id="f-status">
+                <option>Published</option>
+                <option>Draft</option>
+                <option>Inactive</option>
+                <option>Archived</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="f-desc">Description</label>
+            <textarea id="f-desc" rows="3" maxlength="2000" placeholder="Short product description"></textarea>
+          </div>
+          <div class="form-error" id="form-error"></div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-outline" data-close>Cancel</button>
+        <button type="submit" class="btn-primary" id="save-btn"><i class="fa-solid fa-check"></i> Save product</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== Stock ===== -->
+  <div class="modal" id="stock-modal">
+    <form class="modal-box" id="stock-form" novalidate>
+      <div class="modal-head">
+        <h3>Manage stock</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="stock-product" id="stock-product"></div>
+      <div class="segmented" id="stock-mode">
+        <button type="button" data-mode="add" class="active"><i class="fa-solid fa-plus"></i> Add</button>
+        <button type="button" data-mode="remove"><i class="fa-solid fa-minus"></i> Remove</button>
+        <button type="button" data-mode="set"><i class="fa-solid fa-equals"></i> Set to</button>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label class="label" for="s-qty">Quantity</label>
+          <input id="s-qty" type="number" min="0" step="1" value="1">
+        </div>
+        <div class="field">
+          <label class="label" for="s-reason">Reason</label>
+          <input id="s-reason" maxlength="100" placeholder="e.g. New shipment">
+        </div>
+      </div>
+      <div class="stock-preview" id="stock-preview"></div>
+      <div class="form-error" id="stock-error"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-outline" data-close>Cancel</button>
+        <button type="submit" class="btn-primary"><i class="fa-solid fa-check"></i> Update stock</button>
+      </div>
+      <h4 class="history-title">Stock history</h4>
+      <ul class="history" id="stock-history"></ul>
+    </form>
+  </div>
+
+  <!-- ===== Categories ===== -->
+  <div class="modal" id="cat-modal">
+    <div class="modal-box modal-md">
+      <div class="modal-head">
+        <h3>Product categories</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form class="cat-add" id="cat-form" novalidate>
+        <input id="cat-name" maxlength="60" placeholder="New category name">
+        <input id="cat-desc" maxlength="200" placeholder="Description (optional)">
+        <button type="submit" class="btn-primary"><i class="fa-solid fa-plus"></i> Add</button>
+      </form>
+      <div class="form-error" id="cat-error"></div>
+      <ul class="cat-list" id="cat-list"></ul>
+    </div>
+  </div>
+
+  <!-- ===== Confirm dialog ===== -->
+  <div class="modal" id="confirm-modal">
+    <div class="modal-box modal-sm">
+      <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 id="confirm-title">Are you sure?</h3>
+      <p class="muted" id="confirm-text"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn-outline" id="confirm-cancel">Cancel</button>
+        <button type="button" class="btn-danger" id="confirm-ok">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/products.js"></script>
+</body>
+</html>

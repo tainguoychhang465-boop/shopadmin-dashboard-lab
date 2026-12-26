@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopAdmin - Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="dashboard">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <i class="fa-solid fa-cart-shopping brand-icon"></i>
+      <div>
+        <div class="brand-name">ShopAdmin</div>
+        <div class="brand-sub">E-Commerce Admin</div>
+      </div>
+    </div>
+    <nav id="menu" class="menu"><!-- filled from /api/menu --></nav>
+    <div class="admin-card">
+      <div class="admin-role"><i class="fa-solid fa-crown"></i> <span id="admin-role">…</span></div>
+      <div class="admin-email" id="admin-email">…</div>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="toggle-sidebar" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="search-input" type="text" placeholder="Search products, orders..." autocomplete="off">
+        <div class="search-results" id="search-results"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="notif">
+          <button class="icon-btn" id="notif-btn" aria-label="Notifications">
+            <i class="fa-regular fa-bell"></i><span class="notif-badge" id="notif-count">0</span>
+          </button>
+          <div class="dropdown" id="notif-menu"></div>
+        </div>
+        <div class="profile">
+          <div class="avatar" id="avatar">A</div>
+          <span id="admin-name">Admin</span>
+          <i class="fa-solid fa-chevron-down small"></i>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="muted">Welcome back, <span id="welcome-name">Admin</span>! Here is your store overview.</p>
+        </div>
+        <div class="range">
+          <i class="fa-regular fa-calendar"></i>
+          <select id="range-select">
+            <option value="7">Last 7 Days</option>
+            <option value="14">Last 14 Days</option>
+            <option value="30" selected>Last 30 Days</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPI cards: /api/stats -->
+      <section class="cards" id="cards"></section>
+
+      <section class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2><i class="fa-solid fa-chart-column text-blue"></i> Sales Overview</h2>
+            <div class="legend">
+              <span><i class="dot dot-blue"></i> This Period</span>
+              <span><i class="dot dot-light"></i> Last Period</span>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="sales-chart"></canvas></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2><i class="fa-solid fa-chart-pie"></i> Order Status</h2>
+          </div>
+          <div class="status-wrap">
+            <div class="donut-box">
+              <canvas id="status-chart"></canvas>
+              <div class="donut-center"><strong id="status-total">0</strong><span>Orders</span></div>
+            </div>
+            <ul class="status-list" id="status-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-2 grid-bottom">
+        <div class="panel">
+          <div class="panel-head">
+            <h2><i class="fa-solid fa-cart-shopping"></i> Recent Orders</h2>
+            <a href="#" class="link" id="view-all-orders">View All <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>#</th><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th>Action</th></tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2><i class="fa-solid fa-trophy text-gold"></i> Top Selling Products</h2>
+            <a href="#" class="link" id="view-all-products">View All <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <ul class="top-list" id="top-list"></ul>
+        </div>
+      </section>
+      <p class="muted updated" id="updated-at"></p>
+    </main>
+  </div>
+
+  <!-- Order detail modal: /api/orders/<id> -->
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <button class="icon-btn modal-close" id="modal-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/static/common.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

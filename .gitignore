@@ -1,0 +1,12 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Database is rebuilt automatically by `python app.py` (or `python database.py`)
+shop.db
+
+# Images uploaded while testing the Products page
+static/uploads/
+
+# Editor / tool settings (not part of the lab)
+.claude/
