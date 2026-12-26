@@ -3,6 +3,16 @@
 All dashboard data is loaded by JavaScript (`fetch`) from the Python server's JSON API.
 The server reads it from a SQLite database (`shop.db`).
 
+## Screenshots
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Product Management
+![Products page](screenshots/products.png)
+
+### Add product (with image upload)
+![Add product form](screenshots/add-product.png)
+
 ## Run
 ```
 pip install -r requirements.txt
